@@ -13,4 +13,7 @@ public interface UserDao {
     void logout(String token) throws ServerException;
 
     User getUserByToken(String token) throws ServerException;
+
+    /** Удаляет пользователя вместе с его сессиями. */
+    void delete(int userId) throws ServerException;
 }

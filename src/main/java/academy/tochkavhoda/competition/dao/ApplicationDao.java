@@ -13,5 +13,7 @@ public interface ApplicationDao {
 
     List<Application> getAll();
 
+    List<Application> getByParticipant(int participantId);
+
     void delete(int applicationId) throws ServerException;
 }

@@ -13,5 +13,7 @@ public interface RatingDao {
 
     void deleteByApplication(int applicationId);
 
+    void deleteByExpert(int expertId);
+
     List<Rating> getByExpert(int expertId);
 }

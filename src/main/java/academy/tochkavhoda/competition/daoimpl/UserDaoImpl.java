@@ -32,4 +32,9 @@ public class UserDaoImpl implements UserDao {
     public User getUserByToken(String token) throws ServerException {
         return database.getUserByToken(token);
     }
+
+    @Override
+    public void delete(int userId) throws ServerException {
+        database.removeUser(userId);
+    }
 }

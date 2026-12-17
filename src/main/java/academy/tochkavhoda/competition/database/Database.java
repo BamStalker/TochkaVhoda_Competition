@@ -167,6 +167,37 @@ public class Database {
         return result;
     }
 
+    // ---------- удаление пользователей ----------
+
+    /** Удаляет пользователя и все его сессии. Освобождает логин. */
+    public void removeUser(int userId) throws ServerException {
+        User user = usersById.remove(userId);
+        if (user == null) {
+            throw new ServerException(ErrorCode.USER_NOT_FOUND);
+        }
+        participants.remove(user.getLogin());
+        experts.remove(user.getLogin());
+        sessionsUser.values().removeIf(u -> u.getId() == userId);
+    }
+
+    /** Заявки участника, упорядоченные по id. */
+    public List<Application> getApplicationsByParticipant(int participantId) {
+        List<Application> result = new ArrayList<>();
+        for (Application application : applications.values()) {
+            if (application.getParticipant().getId() == participantId) {
+                result.add(application);
+            }
+        }
+        result.sort(Comparator.comparingInt(Application::getId));
+        return result;
+    }
+
+    public void deleteRatingsByExpert(int expertId) {
+        for (Map<Integer, Rating> byExpert : ratings.values()) {
+            byExpert.remove(expertId);
+        }
+    }
+
     private void checkLoginFree(String login) throws ServerException {
         if (participants.containsKey(login) || experts.containsKey(login)) {
             throw new ServerException(ErrorCode.LOGIN_ALREADY_USED);

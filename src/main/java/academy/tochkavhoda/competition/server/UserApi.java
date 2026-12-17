@@ -11,7 +11,7 @@ import academy.tochkavhoda.competition.service.ExpertService;
 import academy.tochkavhoda.competition.service.ParticipantService;
 import academy.tochkavhoda.competition.service.UserService;
 
-/** API-слой для пользователей: регистрация, вход и выход. */
+/** API-слой для пользователей: регистрация, вход, выход, выход с сервера (leave). */
 class UserApi {
     private final UserService userService = new UserService();
     private final ParticipantService participantService = new ParticipantService();
@@ -72,6 +72,26 @@ class UserApi {
     ServerResponse logout(String token) {
         try {
             ApiUtils.unwrap(userService.logout(token));
+            return ApiUtils.ok(new EmptyDtoResponse());
+        } catch (ServerException e) {
+            return ApiUtils.error(e);
+        }
+    }
+
+    ServerResponse leaveParticipant(String token) {
+        try {
+            int participantId = ApiUtils.unwrap(userService.getParticipantId(token));
+            ApiUtils.unwrap(participantService.leave(participantId));
+            return ApiUtils.ok(new EmptyDtoResponse());
+        } catch (ServerException e) {
+            return ApiUtils.error(e);
+        }
+    }
+
+    ServerResponse leaveExpert(String token) {
+        try {
+            int expertId = ApiUtils.unwrap(userService.getExpertId(token));
+            ApiUtils.unwrap(expertService.leave(expertId));
             return ApiUtils.ok(new EmptyDtoResponse());
         } catch (ServerException e) {
             return ApiUtils.error(e);

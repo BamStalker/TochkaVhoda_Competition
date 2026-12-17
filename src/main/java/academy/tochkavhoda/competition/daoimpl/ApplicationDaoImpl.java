@@ -26,6 +26,11 @@ public class ApplicationDaoImpl implements ApplicationDao {
     }
 
     @Override
+    public List<Application> getByParticipant(int participantId) {
+        return database.getApplicationsByParticipant(participantId);
+    }
+
+    @Override
     public void delete(int applicationId) throws ServerException {
         database.deleteApplication(applicationId);
     }

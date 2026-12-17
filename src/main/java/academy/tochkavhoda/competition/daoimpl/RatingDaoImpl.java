@@ -26,6 +26,11 @@ public class RatingDaoImpl implements RatingDao {
     }
 
     @Override
+    public void deleteByExpert(int expertId) {
+        database.deleteRatingsByExpert(expertId);
+    }
+
+    @Override
     public List<Rating> getByExpert(int expertId) {
         return database.getRatingsByExpert(expertId);
     }

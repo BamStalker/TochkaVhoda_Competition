@@ -34,6 +34,14 @@ public class Server {
         return userApi.logout(token);
     }
 
+    public ServerResponse leaveParticipant(String token) {
+        return userApi.leaveParticipant(token);
+    }
+
+    public ServerResponse leaveExpert(String token) {
+        return userApi.leaveExpert(token);
+    }
+
     // ---------- заявки (участник) ----------
 
     public ServerResponse addApplications(String token, String requestJsonString) {
