@@ -1,14 +1,13 @@
 package academy.tochkavhoda.competition.server;
 
 import academy.tochkavhoda.competition.database.Database;
-import academy.tochkavhoda.competition.service.ExpertService;
-import academy.tochkavhoda.competition.service.ParticipantService;
-import academy.tochkavhoda.competition.service.UserService;
 
+/**
+ * Точка входа сервера. Все методы возвращают ServerResponse (код 200 или 400 и json в responseData).
+ * Сам Server только перенаправляет вызовы в API-классы по областям.
+ */
 public class Server {
-    private final ParticipantService participantService = new ParticipantService();
-    private final ExpertService expertService = new ExpertService();
-    private final UserService userService = new UserService();
+    private final UserApi userApi = new UserApi();
     private final ApplicationApi applicationApi = new ApplicationApi();
     private final ExpertApi expertApi = new ExpertApi();
 
@@ -17,21 +16,25 @@ public class Server {
         Database.getInstance().clear();
     }
 
+    // ---------- пользователи ----------
+
     public ServerResponse registerParticipant(String requestJsonString) {
-        return participantService.register(requestJsonString);
+        return userApi.registerParticipant(requestJsonString);
     }
 
     public ServerResponse registerExpert(String requestJsonString) {
-        return expertService.register(requestJsonString);
+        return userApi.registerExpert(requestJsonString);
     }
 
     public ServerResponse login(String requestJsonString) {
-        return userService.login(requestJsonString);
+        return userApi.login(requestJsonString);
     }
 
     public ServerResponse logout(String token) {
-        return userService.logout(token);
+        return userApi.logout(token);
     }
+
+    // ---------- заявки (участник) ----------
 
     public ServerResponse addApplications(String token, String requestJsonString) {
         return applicationApi.addApplications(token, requestJsonString);
@@ -40,6 +43,8 @@ public class Server {
     public ServerResponse cancelApplication(String token, String requestJsonString) {
         return applicationApi.cancelApplication(token, requestJsonString);
     }
+
+    // ---------- оценки и списки (эксперт) ----------
 
     public ServerResponse rateApplication(String token, String requestJsonString) {
         return expertApi.rateApplication(token, requestJsonString);

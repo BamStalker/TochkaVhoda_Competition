@@ -9,6 +9,8 @@ import academy.tochkavhoda.competition.service.ResultService;
 
 /** Вспомогательные методы слоя Server: разбор JSON, формирование ответов, проверки. */
 final class ApiUtils {
+    static final int MIN_LOGIN_LENGTH = 3;
+    static final int MIN_PASSWORD_LENGTH = 8;
     private static final Gson GSON = new Gson();
 
     private ApiUtils() {
@@ -53,6 +55,25 @@ final class ApiUtils {
     static void validateNotBlank(String value, ErrorCode errorCode) throws ServerException {
         if (isBlank(value)) {
             throw new ServerException(errorCode);
+        }
+    }
+
+    static void validateLogin(String login) throws ServerException {
+        validateNotBlank(login, ErrorCode.EMPTY_LOGIN);
+        if (login.length() < MIN_LOGIN_LENGTH) {
+            throw new ServerException(ErrorCode.SHORT_LOGIN);
+        }
+    }
+
+    static void validatePassword(String password) throws ServerException {
+        validateNotBlank(password, ErrorCode.EMPTY_PASSWORD);
+        if (password.length() < MIN_PASSWORD_LENGTH) {
+            throw new ServerException(ErrorCode.SHORT_PASSWORD);
+        }
+        boolean hasLetter = password.chars().anyMatch(Character::isLetter);
+        boolean hasDigit = password.chars().anyMatch(Character::isDigit);
+        if (!hasLetter || !hasDigit) {
+            throw new ServerException(ErrorCode.WEAK_PASSWORD);
         }
     }
 }
