@@ -1,9 +1,11 @@
 package academy.tochkavhoda.competition.service;
 
 import academy.tochkavhoda.competition.dao.ApplicationDao;
+import academy.tochkavhoda.competition.dao.CompetitionDao;
 import academy.tochkavhoda.competition.dao.RatingDao;
 import academy.tochkavhoda.competition.dao.UserDao;
 import academy.tochkavhoda.competition.daoimpl.ApplicationDaoImpl;
+import academy.tochkavhoda.competition.daoimpl.CompetitionDaoImpl;
 import academy.tochkavhoda.competition.daoimpl.RatingDaoImpl;
 import academy.tochkavhoda.competition.daoimpl.UserDaoImpl;
 import academy.tochkavhoda.competition.exception.ErrorCode;
@@ -20,10 +22,12 @@ public class RatingService {
     private final UserDao userDao = new UserDaoImpl();
     private final ApplicationDao applicationDao = new ApplicationDaoImpl();
     private final RatingDao ratingDao = new RatingDaoImpl();
+    private final CompetitionDao competitionDao = new CompetitionDaoImpl();
 
     /** Ставит оценку заявке. Если эксперт уже оценивал её, оценка изменяется. */
     public ResultService<Void> rate(int expertId, int applicationId, int value) {
         try {
+            checkNotFinished();
             Expert expert = getExpert(expertId);
             Application application = applicationDao.getById(applicationId);
             if (!DirectionUtils.intersects(expert.getDirections(), application.getDirections())) {
@@ -38,6 +42,7 @@ public class RatingService {
 
     public ResultService<Void> removeRating(int expertId, int applicationId) {
         try {
+            checkNotFinished();
             getExpert(expertId);
             ratingDao.delete(applicationId, expertId);
             return new ResultService<>(true);
@@ -53,6 +58,12 @@ public class RatingService {
             return ResultService.success(ratingDao.getByExpert(expertId));
         } catch (ServerException e) {
             return ResultService.failure(e);
+        }
+    }
+
+    private void checkNotFinished() throws ServerException {
+        if (competitionDao.isFinished()) {
+            throw new ServerException(ErrorCode.COMPETITION_FINISHED);
         }
     }
 

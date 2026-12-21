@@ -26,7 +26,11 @@ public enum ErrorCode {
     INVALID_RATING("Оценка должна быть от 1 до 5"),
     DIRECTION_MISMATCH("Вы не являетесь экспертом по направлениям этой заявки"),
     DIRECTION_NOT_ALLOWED("Вы не являетесь экспертом по одному из указанных направлений"),
-    RATING_NOT_FOUND("Оценка не найдена");
+    RATING_NOT_FOUND("Оценка не найдена"),
+    COMPETITION_FINISHED("Итоги уже подведены: приём заявок и оценок прекращён"),
+    RESULTS_NOT_READY("Итоги ещё не подведены"),
+    INVALID_FUND("Общий фонд должен быть больше нуля"),
+    INVALID_THRESHOLD("Пороговая оценка должна быть от 0 до 5");
 
     private final String message;
 

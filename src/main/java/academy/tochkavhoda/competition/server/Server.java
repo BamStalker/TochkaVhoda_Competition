@@ -10,6 +10,7 @@ public class Server {
     private final UserApi userApi = new UserApi();
     private final ApplicationApi applicationApi = new ApplicationApi();
     private final ExpertApi expertApi = new ExpertApi();
+    private final CompetitionApi competitionApi = new CompetitionApi();
 
     /** Создание сервера начинает работу с пустой "базой данных". */
     public Server() {
@@ -68,5 +69,15 @@ public class Server {
 
     public ServerResponse getRatedApplications(String token) {
         return expertApi.getRatedApplications(token);
+    }
+
+    // ---------- итоги ----------
+
+    public ServerResponse finishCompetition(String token, String requestJsonString) {
+        return competitionApi.finishCompetition(token, requestJsonString);
+    }
+
+    public ServerResponse getResults(String token) {
+        return competitionApi.getResults(token);
     }
 }

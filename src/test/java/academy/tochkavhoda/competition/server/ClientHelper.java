@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import academy.tochkavhoda.competition.dto.request.AddApplicationsDtoRequest;
 import academy.tochkavhoda.competition.dto.request.ApplicationDtoRequest;
 import academy.tochkavhoda.competition.dto.request.CancelApplicationDtoRequest;
+import academy.tochkavhoda.competition.dto.request.FinishCompetitionDtoRequest;
 import academy.tochkavhoda.competition.dto.request.GetApplicationsDtoRequest;
 import academy.tochkavhoda.competition.dto.request.LoginDtoRequest;
 import academy.tochkavhoda.competition.dto.request.RateApplicationDtoRequest;
@@ -12,7 +13,9 @@ import academy.tochkavhoda.competition.dto.request.RegisterParticipantDtoRequest
 import academy.tochkavhoda.competition.dto.request.RemoveRatingDtoRequest;
 import academy.tochkavhoda.competition.dto.response.AddApplicationsDtoResponse;
 import academy.tochkavhoda.competition.dto.response.ApplicationDtoResponse;
+import academy.tochkavhoda.competition.dto.response.CompetitionResultDtoResponse;
 import academy.tochkavhoda.competition.dto.response.ErrorDtoResponse;
+import academy.tochkavhoda.competition.dto.response.GrantedApplicationDtoResponse;
 import academy.tochkavhoda.competition.dto.response.GetApplicationsDtoResponse;
 import academy.tochkavhoda.competition.dto.response.LoginDtoResponse;
 
@@ -115,6 +118,26 @@ public class ClientHelper {
         List<Integer> ids = new ArrayList<>();
         for (ApplicationDtoResponse application : applications) {
             ids.add(application.getId());
+        }
+        return ids;
+    }
+
+    // ---------- итоги ----------
+
+    public ServerResponse finish(String token, int fund, double threshold) {
+        return server.finishCompetition(token, gson.toJson(new FinishCompetitionDtoRequest(fund, threshold)));
+    }
+
+    public CompetitionResultDtoResponse resultOf(ServerResponse response) {
+        assertEquals(200, response.getResponseCode());
+        return gson.fromJson(response.getResponseData(), CompetitionResultDtoResponse.class);
+    }
+
+    /** id заявок, получивших грант, в порядке ранжирования. */
+    public List<Integer> grantedIds(CompetitionResultDtoResponse result) {
+        List<Integer> ids = new ArrayList<>();
+        for (GrantedApplicationDtoResponse grant : result.getGrants()) {
+            ids.add(grant.getApplicationId());
         }
         return ids;
     }

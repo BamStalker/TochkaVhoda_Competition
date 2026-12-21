@@ -38,6 +38,15 @@ public class UserService {
         }
     }
 
+    /** Находит по токену любого пользователя. Возвращает его id. */
+    public ResultService<Integer> getUserId(String token) {
+        try {
+            return ResultService.success(userDao.getUserByToken(token).getId());
+        } catch (ServerException e) {
+            return ResultService.failure(e);
+        }
+    }
+
     /** Находит по токену пользователя и проверяет, что это участник. Возвращает id участника. */
     public ResultService<Integer> getParticipantId(String token) {
         try {

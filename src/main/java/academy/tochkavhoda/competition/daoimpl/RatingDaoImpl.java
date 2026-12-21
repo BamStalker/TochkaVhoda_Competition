@@ -34,4 +34,9 @@ public class RatingDaoImpl implements RatingDao {
     public List<Rating> getByExpert(int expertId) {
         return database.getRatingsByExpert(expertId);
     }
+
+    @Override
+    public List<Rating> getByApplication(int applicationId) {
+        return database.getRatingsByApplication(applicationId);
+    }
 }

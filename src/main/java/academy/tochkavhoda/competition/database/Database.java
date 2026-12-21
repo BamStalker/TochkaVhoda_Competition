@@ -3,6 +3,7 @@ package academy.tochkavhoda.competition.database;
 import academy.tochkavhoda.competition.exception.ErrorCode;
 import academy.tochkavhoda.competition.exception.ServerException;
 import academy.tochkavhoda.competition.model.Application;
+import academy.tochkavhoda.competition.model.CompetitionResult;
 import academy.tochkavhoda.competition.model.Expert;
 import academy.tochkavhoda.competition.model.Participant;
 import academy.tochkavhoda.competition.model.Rating;
@@ -24,6 +25,7 @@ public class Database {
     private final Map<String, User> sessionsUser = new HashMap<>();        // token -> пользователь
     private final Map<Integer, Application> applications = new HashMap<>(); // id -> заявка
     private int nextApplicationId = 1;
+    private CompetitionResult competitionResult; // null, пока итоги не подведены
     private final Map<Integer, Map<Integer, Rating>> ratings = new HashMap<>(); // id заявки -> (id эксперта -> оценка)
 
     private Database() {
@@ -43,6 +45,7 @@ public class Database {
         usersById.clear();
         applications.clear();
         ratings.clear();
+        competitionResult = null;
         nextUserId = 1;
         nextApplicationId = 1;
     }
@@ -196,6 +199,28 @@ public class Database {
         for (Map<Integer, Rating> byExpert : ratings.values()) {
             byExpert.remove(expertId);
         }
+    }
+
+    public List<Rating> getRatingsByApplication(int applicationId) {
+        Map<Integer, Rating> byExpert = ratings.get(applicationId);
+        return byExpert == null ? new ArrayList<>() : new ArrayList<>(byExpert.values());
+    }
+
+    // ---------- итоги ----------
+
+    public boolean isCompetitionFinished() {
+        return competitionResult != null;
+    }
+
+    public void saveCompetitionResult(CompetitionResult result) {
+        competitionResult = result;
+    }
+
+    public CompetitionResult getCompetitionResult() throws ServerException {
+        if (competitionResult == null) {
+            throw new ServerException(ErrorCode.RESULTS_NOT_READY);
+        }
+        return competitionResult;
     }
 
     private void checkLoginFree(String login) throws ServerException {
